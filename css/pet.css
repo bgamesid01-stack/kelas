@@ -1,0 +1,156 @@
+/* css/pet.css
+   Halaman Peliharaan: panggung kucing, status, tombol perawatan, dan peringkat kelas. */
+
+/* Menu bertambah satu, jadi rapatkan sedikit supaya tidak terpotong */
+.nav-links a, .brand span { white-space: nowrap; }
+
+@media (min-width: 900px) {
+  .nav-links { gap: 2px; }
+  .nav-links a { padding: 8px 10px; }
+}
+
+.pt {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 900px) {
+  .pt { grid-template-columns: 1.6fr 1fr; align-items: start; }
+}
+
+.pt-atas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.pt-atas b { font-size: 1.3rem; }
+.pt-atas small { display: block; font-weight: 700; opacity: .75; }
+
+.pt-ganti {
+  border: var(--line);
+  background: #fff;
+  border-radius: 99px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin-left: 6px;
+  color: var(--ink);
+}
+
+.pt-lv {
+  background: var(--pink);
+  color: #fff;
+  font-weight: 800;
+  border-radius: 99px;
+  padding: 6px 16px;
+  white-space: nowrap;
+}
+
+#petXpBar { background: var(--pink); }
+#petXpTxt { display: block; margin-top: 6px; font-weight: 700; }
+
+/* Panggung: langit mengikuti waktu (pagi, siang, sore, malam) */
+.pet-stage {
+  position: relative;
+  height: 270px;
+  margin: 14px 0 10px;
+  border: var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--s2), var(--s3));
+}
+
+.pet-stage::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46px;
+  background: var(--hillb);
+  border-top: 2px solid var(--edge);
+}
+
+.pet-box {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  width: 0;
+  height: 0;
+  z-index: 2;
+}
+
+.pet-img {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 190px;
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%) scaleX(var(--f, 1));
+  transform-origin: 50% 100%;
+  animation: napas 3s ease-in-out infinite;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+@keyframes napas {
+  50% { transform: translateX(-50%) scaleX(var(--f, 1)) translateY(-3px); }
+}
+
+.pet-efek {
+  position: absolute;
+  bottom: 150px;
+  font-size: 1.7rem;
+  animation: melayang 1.4s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes melayang {
+  from { transform: translateY(0) scale(.7); opacity: 1; }
+  to { transform: translateY(-70px) scale(1.2); opacity: 0; }
+}
+
+.pt-ket { margin: 0 0 12px; font-weight: 800; text-align: center; min-height: 1.4em; }
+
+.pt-stat { display: grid; gap: 8px; margin-bottom: 14px; }
+.pt-st { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 10px; font-weight: 800; }
+.pt-st .bar { margin: 0; }
+#stKenyang { background: #f6b26b; }
+#stSenang { background: var(--pink); }
+#stEnergi { background: #7ec8e3; }
+.pt-st.rendah .bar { border-color: #c4004f; }
+.pt-st.rendah > span { color: #c4004f; }
+
+.pt-aksi { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.pt-aksi .btn { font-size: .98rem; padding: 10px 12px; }
+
+@media (min-width: 560px) {
+  .pt-aksi { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Peringkat kelas */
+#petRank { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+
+#petRank li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1.5px solid var(--edge);
+  border-radius: 14px;
+  background: #fff3f8;
+  padding: 8px 12px;
+  font-weight: 800;
+}
+
+#petRank li.saya { background: var(--sun); border-color: var(--pink); }
+#petRank .pt-no { min-width: 28px; text-align: center; font-size: 1.15rem; }
+#petRank .pt-nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#petRank .pt-nm small { display: block; font-weight: 700; opacity: .7; }
+#petRank .pt-lvl { background: var(--mint); border-radius: 99px; padding: 2px 12px; white-space: nowrap; }
+#petRank li.pt-kosong { justify-content: center; font-weight: 700; background: transparent; border-style: dashed; }
