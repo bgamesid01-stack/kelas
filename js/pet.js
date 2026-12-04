@@ -3,9 +3,10 @@
    Data disimpan di peramban (cadangan) dan di Google Sheet tab "Pet" lewat Apps Script (apps-script/Pet.gs). */
 
 const PET = { d:null, sub:null, buka:false, tickT:null, jalanT:null, rankT:null, simpanT:null, tmpT:null,
-              tmp:null, jalan:null, x:0, frame:0, serverOff:false, rank:null, gbr:"" };
+              tmp:null, jalan:null, x:0, frame:0, serverOff:false, rank:null, gbr:"", sinkron:null };
 const SPR = n => `assets/pet/${n}.webp`;
-const NAMA_SPRITE = ["idle1","idle2","idle3","idle4","idle5","walk1","walk2","walk3","run1","run2","jump1","jump2","jump3",
+const JML_JALAN = 16;                                     // jumlah frame animasi jalan (walk1 sampai walk16)
+const NAMA_SPRITE = ["idle1","idle2","idle3","idle4","idle5",...Array.from({ length: JML_JALAN }, (_, i) => "walk" + (i + 1)),"run1","run2","jump1","jump2","jump3",
   "sleep1","sleep2","happy","excited","sad","angry","love","confused","eat"];
 const butuhXp = lv => 40 + 20 * lv;                       // XP untuk naik dari level lv ke lv+1
 const batas = (n, a = 0, b = 100) => Math.min(b, Math.max(a, n));
@@ -38,13 +39,13 @@ const KET = { tidur:"Zzz... sedang tidur nyenyak.", lapar:"Perutnya keroncongan.
 /* ---- GAMBAR ---- */
 function pilihGambar(){
   const f = PET.frame, s = suasana();
-  if(PET.tmp) return PET.tmp[f % PET.tmp.length];
-  if(PET.jalan) return PET.jalan.lari ? "run" + (1 + f % 2) : "walk" + (1 + f % 3);
-  if(s === "tidur") return (f >> 3) % 2 ? "sleep2" : "sleep1";
+  if(PET.tmp) return PET.tmp[(f >> 1) % PET.tmp.length];
+  if(PET.jalan) return PET.jalan.lari ? "run" + (1 + (f >> 1) % 2) : "walk" + (1 + f % JML_JALAN);
+  if(s === "tidur") return (f >> 4) % 2 ? "sleep2" : "sleep1";
   if(s === "lapar") return "sad";
   if(s === "capek") return "idle5";
-  if(s === "bosan") return (f >> 2) % 3 === 2 ? "idle4" : "confused";
-  return ["idle1","idle1","idle2","idle1","idle3","idle1","idle4"][(f >> 2) % 7];
+  if(s === "bosan") return (f >> 3) % 3 === 2 ? "idle4" : "confused";
+  return ["idle1","idle1","idle2","idle1","idle3","idle1","idle4"][(f >> 3) % 7];
 }
 function gambarkan(){
   const img = $("petImg"), n = pilihGambar(), j = PET.jalan;
@@ -78,7 +79,7 @@ function jalanAcak(){
   if(!PET.buka || document.hidden || PET.tmp || PET.jalan || !["baik","bosan"].includes(suasana())) return;
   const maks = Math.max(0, st.clientWidth / 2 - 100), tujuan = (Math.random() * 2 - 1) * maks, jarak = Math.abs(tujuan - PET.x);
   if(jarak < 40) return;
-  const lari = jarak > 160, dur = jarak / (lari ? 150 : 55), box = $("petBox");
+  const lari = jarak > 160, dur = jarak / (lari ? 150 : 75), box = $("petBox");
   PET.jalan = { lari, kiri: tujuan < PET.x };
   box.style.transition = `transform ${dur}s linear`; box.style.transform = `translateX(${tujuan}px)`;
   PET.x = tujuan;
@@ -101,7 +102,9 @@ function render(){
   $("btnTidur").textContent = d.tidur ? "☀️ Bangunkan" : "💤 Tidurkan";
   $("petInfo").textContent = !adaToken() ? "Keluar lalu masuk lagi agar penyimpanan online dan peringkat aktif."
     : PET.serverOff ? "Data pet tersimpan di perangkat ini. Peringkat aktif setelah server diperbarui admin."
-    : "Tersimpan otomatis ke akunmu.";
+    : PET.sinkron === true ? "Tersimpan online ke akunmu."
+    : PET.sinkron === null ? "Menyimpan ke akunmu..."
+    : `Belum tersimpan online (kode: ${PET.sinkron}). Data aman di perangkat ini dan dicoba lagi otomatis.`;
   renderRank(); gambarkan();
 }
 const MEDALI = ["🥇","🥈","🥉"];
@@ -170,9 +173,13 @@ async function kirimServer(){
   if(!PET.d || !adaToken() || PET.serverOff) return;
   try{
     const r = await api("petSimpan", { pet: ringkas() });
-    if(r.ok){ if(r.pet && r.pet.xp < PET.d.xp){ PET.d.xp = r.pet.xp; store.set(kunciPet(), PET.d); render() } muatPeringkat() }
-    else if(r.galat === "aksi_salah"){ PET.serverOff = true; render() }
-  }catch(err){ /* dicoba lagi pada penyimpanan berikutnya */ }
+    if(r.ok){
+      PET.sinkron = true;
+      if(r.pet && r.pet.xp < PET.d.xp){ PET.d.xp = r.pet.xp; store.set(kunciPet(), PET.d) }
+      render(); muatPeringkat();
+    }else if(r.galat === "aksi_salah"){ PET.serverOff = true; render() }
+    else{ PET.sinkron = r.galat || "gagal"; render() }
+  }catch(err){ PET.sinkron = "jaringan"; render() }
 }
 async function muatPeringkat(){
   if(!adaToken() || PET.serverOff) return;
@@ -213,10 +220,11 @@ function petBuka(){
     if(!session) return petTutup();
     if(document.hidden) return;
     PET.frame++;
-    if(PET.frame % 33 === 0){ peluruhan(); store.set(kunciPet(), PET.d); render() }
-    if(PET.d.tidur && PET.frame % 8 === 0) efek("💤");
+    if(PET.frame % 66 === 0){ peluruhan(); store.set(kunciPet(), PET.d); render() }
+    if(PET.frame % 200 === 0 && PET.sinkron !== true) kirimServer();          // coba lagi kalau belum tersimpan online
+    if(PET.d.tidur && PET.frame % 16 === 0) efek("💤");
     gambarkan();
-  }, 300);
+  }, 150);                                                      // 150 ms per frame supaya jalan terlihat mulus
   PET.jalanT = setTimeout(jalanAcak, 3000);
   PET.rankT = setInterval(() => { if(!document.hidden) muatPeringkat() }, 60000);
   muatServer().then(muatPeringkat);
