@@ -202,35 +202,46 @@
   <main id="peliharaan" class="notes hidden">
     <div class="wrap">
       <div class="pt">
-        <section class="card">
-          <div class="ch"><span class="ico" style="background:var(--mint)">🐾</span><h2>Peliharaan</h2></div>
-          <div class="pt-atas">
-            <div><b id="petNama"></b><button type="button" class="pt-ganti" id="petGanti" aria-label="Ganti nama peliharaan">✎</button><small id="petGelar"></small></div>
-            <span class="pt-lv" id="petLv"></span>
-          </div>
-          <div class="bar"><i id="petXpBar"></i></div>
-          <small id="petXpTxt"></small>
+        <div class="pt-kiri">
           <div class="pet-stage" id="petStage">
-            <div class="pet-box" id="petBox"><img id="petImg" class="pet-img" alt="Kucing peliharaan" draggable="false"></div>
-          </div>
-          <p class="pt-ket" id="petKet" aria-live="polite"></p>
-          <div class="pt-stat">
-            <div class="pt-st"><span>🍖 Kenyang</span><div class="bar"><i id="stKenyang"></i></div></div>
-            <div class="pt-st"><span>💖 Senang</span><div class="bar"><i id="stSenang"></i></div></div>
-            <div class="pt-st"><span>⚡ Energi</span><div class="bar"><i id="stEnergi"></i></div></div>
+            <div class="pt-nama">
+              <div class="pt-nm1"><span aria-hidden="true">🐾</span><b id="petNama"></b><button type="button" class="pt-ganti" id="petGanti" aria-label="Ganti nama peliharaan">✎</button></div>
+              <span class="pt-gelar" id="petGelar"></span>
+            </div>
+            <span class="pt-lvmini" id="petLvMini"></span>
+            <div class="pet-box" id="petBox">
+              <div class="pet-balon" id="petBalon"></div>
+              <img id="petImg" class="pet-img" alt="Kucing peliharaan" draggable="false">
+            </div>
           </div>
           <div class="pt-aksi">
-            <button type="button" class="btn mint" data-pet="makan">🍖 Beri Makan</button>
-            <button type="button" class="btn" data-pet="main">🧶 Ajak Main</button>
-            <button type="button" class="btn pink" data-pet="elus">💕 Elus</button>
-            <button type="button" class="btn white" data-pet="tidur" id="btnTidur">💤 Tidurkan</button>
+            <button type="button" class="pt-tb" data-pet="makan"><img src="assets/pet/ikon-makan.webp" alt=""><span>Beri Makan</span></button>
+            <button type="button" class="pt-tb" data-pet="main"><img src="assets/pet/ikon-main.webp" alt=""><span>Ajak Main</span></button>
+            <button type="button" class="pt-tb" data-pet="elus"><img src="assets/pet/ikon-elus.webp" alt=""><span>Elus</span></button>
+            <button type="button" class="pt-tb" data-pet="tidur" id="btnTidur"><img src="assets/pet/ikon-tidur.webp" alt=""><span id="lblTidur">Tidurkan</span></button>
           </div>
           <p class="tm-info" id="petInfo"></p>
-        </section>
-        <aside class="card">
+        </div>
+        <div class="pt-kanan">
+          <section class="card pt-lvk">
+            <span class="pt-mahkota" id="petMahkota" hidden aria-hidden="true">👑</span>
+            <div class="pt-lvb"><span class="pt-bintang"><i>Lv</i></span><b id="petLv"></b></div>
+            <div class="pt-bar pt-bar-xp"><i id="petXpBar"></i></div>
+            <p class="pt-xp" id="petXpTxt"></p>
+            <p class="pt-menuju" id="petMenuju"></p>
+          </section>
+          <section class="card pt-status">
+            <h3>🐾 Status Saat Ini</h3>
+            <div class="pt-st"><span class="pt-si">🍽️</span><div><label>Kenyang</label><div class="pt-bar kenyang"><i id="stKenyang"></i></div></div><b id="pcKenyang"></b></div>
+            <div class="pt-st"><span class="pt-si">💖</span><div><label>Senang</label><div class="pt-bar senang"><i id="stSenang"></i></div></div><b id="pcSenang"></b></div>
+            <div class="pt-st"><span class="pt-si">⚡</span><div><label>Energi</label><div class="pt-bar energi"><i id="stEnergi"></i></div></div><b id="pcEnergi"></b></div>
+          </section>
+          <section class="card pt-pesan"><span aria-hidden="true">✨</span><p id="petKet" aria-live="polite"></p></section>
+        </div>
+        <section class="card pt-rk">
           <div class="ch"><span class="ico" style="background:var(--sun)">🏆</span><h2>Peringkat Kelas</h2></div>
           <ol id="petRank"></ol>
-        </aside>
+        </section>
       </div>
     </div>
   </main>
