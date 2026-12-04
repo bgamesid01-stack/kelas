@@ -80,7 +80,7 @@ function animasi(urut, ms, em, teks){
 function berhenti(){
   if(!PET.jalan) return;
   const box = $("petBox"), st = $("petStage");
-  PET.x = box.getBoundingClientRect().left - st.getBoundingClientRect().left - box.offsetLeft;
+  PET.x = box.getBoundingClientRect().left - $("petSala").getBoundingClientRect().left - box.offsetLeft;
   box.style.transition = "none"; box.style.transform = `translateX(${PET.x}px)`;
   PET.jalan = null;
 }
@@ -88,8 +88,7 @@ function jalanAcak(){
   PET.jalanT = setTimeout(jalanAcak, 5000 + Math.random() * 5000);
   const st = $("petStage");
   if(!PET.buka || document.hidden || PET.tmp || PET.jalan || !["baik","bosan"].includes(suasana())) return;
-  const kr = document.querySelector(".pt-kanan"), bebas = getComputedStyle(kr).position === "absolute" ? kr.getBoundingClientRect().left : st.clientWidth;   // lebar area kucing (landscape: tanpa panel kanan)
-  const maks = Math.max(0, bebas / 2 - 100), tujuan = (Math.random() * 2 - 1) * maks, jarak = Math.abs(tujuan - PET.x);
+  const sala = $("petSala"), maks = Math.max(0, Math.min(sala.clientWidth * .26, st.clientWidth / 2 - 110)), tujuan = (Math.random() * 2 - 1) * maks, jarak = Math.abs(tujuan - PET.x);
   if(jarak < 40) return;
   const lari = jarak > 160, dur = jarak / (lari ? 150 : 75), box = $("petBox");
   PET.jalan = { lari, kiri: tujuan < PET.x };
@@ -102,19 +101,17 @@ function jalanAcak(){
 /* ---- TAMPILAN ---- */
 function render(){
   const d = PET.d, L = infoLevel(d.xp), s = suasana();
-  $("petNama").textContent = d.nama; $("petGelar").textContent = ikonGelar(L.lv) + " " + gelar(L.lv);
-  $("petLv").textContent = "Lv. " + L.lv; $("petLvMini").textContent = "⭐ Lv. " + L.lv; $("petMahkota").hidden = L.lv < 15;
+  $("petNama").textContent = d.nama; $("petIkon").textContent = ikonGelar(L.lv); $("petGelar").textContent = gelar(L.lv);
+  $("petLv").textContent = "Lv. " + L.lv;
   $("petXpBar").style.width = (L.sisa / L.perlu * 100) + "%";
   $("petXpTxt").textContent = `${L.sisa} / ${L.perlu} XP`;
-  $("petMenuju").textContent = `Menuju Level ${L.lv + 1} ✨`;
-  $("petKet").textContent = ketPanjang(s);
   if(!PET.balon) $("petBalon").textContent = BALON[s];
   [["Kenyang", d.kenyang], ["Senang", d.senang], ["Energi", d.energi]].forEach(([k, v]) => {
     $("st" + k).style.width = v + "%"; $("pc" + k).textContent = Math.round(v) + "%";
-    $("st" + k).closest(".pt-st").classList.toggle("rendah", v < 25);
+    $("st" + k).closest(".hud-st").classList.toggle("rendah", v < 25);
   });
   $("petBox").style.setProperty("--k", (0.62 + 0.038 * Math.min(L.lv, 10)).toFixed(3));   // makin tinggi level, makin besar
-  $("lblTidur").textContent = d.tidur ? "Bangunkan" : "Tidurkan";
+  $("lblTidur").textContent = d.tidur ? "Bangun" : "Tidur";
   $("petInfo").textContent = !adaToken() ? "Keluar lalu masuk lagi agar penyimpanan online dan peringkat aktif."
     : PET.serverOff ? "Data pet tersimpan di perangkat ini. Peringkat aktif setelah server diperbarui admin."
     : PET.sinkron === true ? "Tersimpan online ke akunmu."
