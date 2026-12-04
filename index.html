@@ -200,56 +200,59 @@
   </main>
 
   <main id="peliharaan" class="notes hidden">
-    <div class="wrap">
-      <div class="pt-tools">
-        <button type="button" class="pt-tool" id="petBtnRk" aria-label="Peringkat kelas">🏆</button>
-        <button type="button" class="pt-tool pt-keluar" id="petKeluar">✕ Keluar</button>
-      </div>
-      <div class="pt">
-        <p class="pt-putar">↻ Putar HP ke mode landscape untuk tampilan layar penuh</p>
-        <div class="pt-kiri">
-          <div class="pet-stage" id="petStage">
-            <div class="pt-nama">
-              <div class="pt-nm1"><span aria-hidden="true">🐾</span><b id="petNama"></b><button type="button" class="pt-ganti" id="petGanti" aria-label="Ganti nama peliharaan">✎</button></div>
-              <span class="pt-gelar" id="petGelar"></span>
-            </div>
-            <span class="pt-lvmini" id="petLvMini"></span>
-            <div class="pet-box" id="petBox">
-              <div class="pet-balon" id="petBalon"></div>
-              <img id="petImg" class="pet-img" alt="Kucing peliharaan" draggable="false">
-            </div>
-          </div>
-          <div class="pt-aksi">
-            <button type="button" class="pt-tb" data-pet="makan"><img src="assets/pet/ikon-makan.webp" alt=""><span>Beri Makan</span></button>
-            <button type="button" class="pt-tb" data-pet="main"><img src="assets/pet/ikon-main.webp" alt=""><span>Ajak Main</span></button>
-            <button type="button" class="pt-tb" data-pet="elus"><img src="assets/pet/ikon-elus.webp" alt=""><span>Elus</span></button>
-            <button type="button" class="pt-tb" data-pet="tidur" id="btnTidur"><img src="assets/pet/ikon-tidur.webp" alt=""><span id="lblTidur">Tidurkan</span></button>
-          </div>
-          <p class="tm-info" id="petInfo"></p>
+    <div class="pet-stage" id="petStage">
+      <div class="sala" id="petSala">
+        <img class="sl" src="assets/pet/ruang/dasar.webp" alt="" style="left:0;top:0;width:100%;height:100%">
+        <img class="sl" src="assets/pet/ruang/rak-buku.webp" alt="" style="left:14.06%;top:28.2%;width:14.06%">
+        <img class="sl" src="assets/pet/ruang/poster.webp" alt="" style="left:29.9%;top:22.85%;width:5.08%">
+        <img class="sl" src="assets/pet/ruang/rak-jam.webp" alt="" style="left:64.9%;top:20.2%;width:14.06%">
+        <img class="sl" src="assets/pet/ruang/lukisan.webp" alt="" style="left:68.2%;top:30.8%;width:4.67%">
+        <img class="sl" src="assets/pet/ruang/kalender.webp" alt="" style="left:75.5%;top:31.9%;width:4.19%">
+        <div class="sl sl-jendela"><i></i></div>
+        <img class="sl" src="assets/pet/ruang/karpet.webp" alt="" style="left:27.5%;top:72.8%;width:38.3%">
+        <img class="sl" src="assets/pet/ruang/kasur.webp" alt="" style="left:60.4%;top:57.4%;width:33.5%">
+        <div class="pet-box" id="petBox">
+          <div class="pet-balon" id="petBalon"></div>
+          <img id="petImg" class="pet-img" alt="Kucing peliharaan" draggable="false">
         </div>
-        <div class="pt-kanan">
-          <section class="card pt-lvk">
-            <span class="pt-mahkota" id="petMahkota" hidden aria-hidden="true">👑</span>
-            <div class="pt-lvb"><span class="pt-bintang"><i>Lv</i></span><b id="petLv"></b></div>
-            <div class="pt-bar pt-bar-xp"><i id="petXpBar"></i></div>
-            <p class="pt-xp" id="petXpTxt"></p>
-            <p class="pt-menuju" id="petMenuju"></p>
-          </section>
-          <section class="card pt-status">
-            <h3>🐾 Status Saat Ini</h3>
-            <div class="pt-st"><span class="pt-si">🍽️</span><div><label>Kenyang</label><div class="pt-bar kenyang"><i id="stKenyang"></i></div></div><b id="pcKenyang"></b></div>
-            <div class="pt-st"><span class="pt-si">💖</span><div><label>Senang</label><div class="pt-bar senang"><i id="stSenang"></i></div></div><b id="pcSenang"></b></div>
-            <div class="pt-st"><span class="pt-si">⚡</span><div><label>Energi</label><div class="pt-bar energi"><i id="stEnergi"></i></div></div><b id="pcEnergi"></b></div>
-          </section>
-          <section class="card pt-pesan"><span aria-hidden="true">✨</span><p id="petKet" aria-live="polite"></p></section>
-        </div>
-        <section class="card pt-rk">
-          <button type="button" class="pt-rk-tutup" id="petRkTutup" aria-label="Tutup peringkat">✕</button>
-          <div class="ch"><span class="ico" style="background:var(--sun)">🏆</span><h2>Peringkat Kelas</h2></div>
-          <ol id="petRank"></ol>
-        </section>
       </div>
     </div>
+
+    <div class="pt-hud">
+      <div class="hud-profil">
+        <img class="hud-avatar" src="assets/pet/avatar.webp" alt="">
+        <div class="hud-pf">
+          <div class="hud-nama"><b id="petNama"></b><button type="button" class="pt-ganti" id="petGanti" aria-label="Ganti nama peliharaan">✎</button></div>
+          <div class="hud-lv"><span id="petIkon" aria-hidden="true"></span><b id="petLv"></b><small id="petGelar"></small></div>
+          <div class="hud-xp"><div class="pt-bar pt-bar-xp"><i id="petXpBar"></i></div><span id="petXpTxt"></span></div>
+        </div>
+      </div>
+      <div class="hud-stat">
+        <div class="hud-st"><span class="hud-si">💖</span><div><div class="hud-sl"><label>Senang</label><b id="pcSenang"></b></div><div class="pt-bar senang"><i id="stSenang"></i></div></div></div>
+        <div class="hud-st"><span class="hud-si">🍴</span><div><div class="hud-sl"><label>Kenyang</label><b id="pcKenyang"></b></div><div class="pt-bar kenyang"><i id="stKenyang"></i></div></div></div>
+        <div class="hud-st"><span class="hud-si">⚡</span><div><div class="hud-sl"><label>Energi</label><b id="pcEnergi"></b></div><div class="pt-bar energi"><i id="stEnergi"></i></div></div></div>
+      </div>
+      <p class="tm-info" id="petInfo"></p>
+      <div class="pt-aksi">
+        <button type="button" class="pt-tb" data-pet="makan"><img src="assets/pet/ikon-makan.webp" alt=""><span>Makan</span></button>
+        <button type="button" class="pt-tb" data-pet="main"><img src="assets/pet/ikon-main.webp" alt=""><span>Main</span></button>
+        <button type="button" class="pt-tb" data-pet="elus"><img src="assets/pet/ikon-elus.webp" alt=""><span>Elus</span></button>
+        <button type="button" class="pt-tb" data-pet="tidur" id="btnTidur"><img src="assets/pet/ikon-tidur.webp" alt=""><span id="lblTidur">Tidur</span></button>
+      </div>
+    </div>
+
+    <div class="pt-tools">
+      <button type="button" class="pt-tool" id="petBtnRk" aria-label="Peringkat kelas">🏆</button>
+      <button type="button" class="pt-tool pt-keluar" id="petKeluar">✕ Keluar</button>
+    </div>
+
+    <div class="pt-putar"><img src="assets/pet/idle2.webp" alt=""><p>Putar HP ke mode landscape<br>untuk bermain dengan peliharaanmu ↻</p></div>
+
+    <section class="card pt-rk">
+      <button type="button" class="pt-rk-tutup" id="petRkTutup" aria-label="Tutup peringkat">✕</button>
+      <div class="ch"><span class="ico" style="background:var(--sun)">🏆</span><h2>Peringkat Kelas</h2></div>
+      <ol id="petRank"></ol>
+    </section>
   </main>
 
   <main id="teman" class="notes hidden">
