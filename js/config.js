@@ -2,7 +2,7 @@
    Pengaturan dan data konten. Ubah file ini untuk menyesuaikan web dengan kelasmu. */
 
 // Alamat Web App Google Apps Script untuk login (lihat README.md, bagian "Memasang login Google Sheet").
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx-HzXcfipAQmMaw2tn7S3qBzvFwmnrYda0j0SAFZw5wf7njTpND292l-rYoZ_dFtEpvA/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxBTm4-CenE4aQ_QEml8eL0oKum3sxDmS2ribK0QmGU1i3xuUBu37saVI2DFznEcxQD/exec";
 
 const NAMA_KELAS = "XII AK 1";
 const JADWAL = {
