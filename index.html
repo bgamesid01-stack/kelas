@@ -201,7 +201,12 @@
 
   <main id="peliharaan" class="notes hidden">
     <div class="wrap">
+      <div class="pt-tools">
+        <button type="button" class="pt-tool" id="petBtnRk" aria-label="Peringkat kelas">🏆</button>
+        <button type="button" class="pt-tool pt-keluar" id="petKeluar">✕ Keluar</button>
+      </div>
       <div class="pt">
+        <p class="pt-putar">↻ Putar HP ke mode landscape untuk tampilan layar penuh</p>
         <div class="pt-kiri">
           <div class="pet-stage" id="petStage">
             <div class="pt-nama">
@@ -239,6 +244,7 @@
           <section class="card pt-pesan"><span aria-hidden="true">✨</span><p id="petKet" aria-live="polite"></p></section>
         </div>
         <section class="card pt-rk">
+          <button type="button" class="pt-rk-tutup" id="petRkTutup" aria-label="Tutup peringkat">✕</button>
           <div class="ch"><span class="ico" style="background:var(--sun)">🏆</span><h2>Peringkat Kelas</h2></div>
           <ol id="petRank"></ol>
         </section>
