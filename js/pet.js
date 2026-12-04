@@ -3,7 +3,7 @@
    Data disimpan di peramban (cadangan) dan di Google Sheet tab "Pet" lewat Apps Script (apps-script/Pet.gs). */
 
 const PET = { d:null, sub:null, buka:false, tickT:null, jalanT:null, rankT:null, simpanT:null, tmpT:null,
-              tmp:null, jalan:null, x:0, frame:0, serverOff:false, rank:null, gbr:"", sinkron:null, balon:"", balonT:null };
+              tmp:null, jalan:null, layar:false, x:0, frame:0, serverOff:false, rank:null, gbr:"", sinkron:null, balon:"", balonT:null };
 const SPR = n => `assets/pet/${n}.webp`;
 const JML_JALAN = 16;                                     // jumlah frame animasi jalan (walk1 sampai walk16)
 const NAMA_SPRITE = ["idle1","idle2","idle3","idle4","idle5",...Array.from({ length: JML_JALAN }, (_, i) => "walk" + (i + 1)),"run1","run2","jump1","jump2","jump3",
@@ -80,7 +80,7 @@ function animasi(urut, ms, em, teks){
 function berhenti(){
   if(!PET.jalan) return;
   const box = $("petBox"), st = $("petStage");
-  PET.x = box.getBoundingClientRect().left - st.getBoundingClientRect().left - st.clientWidth / 2;
+  PET.x = box.getBoundingClientRect().left - st.getBoundingClientRect().left - box.offsetLeft;
   box.style.transition = "none"; box.style.transform = `translateX(${PET.x}px)`;
   PET.jalan = null;
 }
@@ -88,7 +88,8 @@ function jalanAcak(){
   PET.jalanT = setTimeout(jalanAcak, 5000 + Math.random() * 5000);
   const st = $("petStage");
   if(!PET.buka || document.hidden || PET.tmp || PET.jalan || !["baik","bosan"].includes(suasana())) return;
-  const maks = Math.max(0, st.clientWidth / 2 - 100), tujuan = (Math.random() * 2 - 1) * maks, jarak = Math.abs(tujuan - PET.x);
+  const kr = document.querySelector(".pt-kanan"), bebas = getComputedStyle(kr).position === "absolute" ? kr.getBoundingClientRect().left : st.clientWidth;   // lebar area kucing (landscape: tanpa panel kanan)
+  const maks = Math.max(0, bebas / 2 - 100), tujuan = (Math.random() * 2 - 1) * maks, jarak = Math.abs(tujuan - PET.x);
   if(jarak < 40) return;
   const lari = jarak > 160, dur = jarak / (lari ? 150 : 75), box = $("petBox");
   PET.jalan = { lari, kiri: tujuan < PET.x };
@@ -216,10 +217,40 @@ async function muatServer(){
   }catch(err){ /* pakai data lokal */ }
 }
 
+/* ---- LAYAR PENUH DAN LANDSCAPE ---- */
+// Dipanggil dari klik menu Peliharaan: layar penuh + kunci landscape (Android/Chrome). iPhone tidak mendukung
+// layar penuh dan kunci putar, jadi di sana halaman tetap menutupi seluruh web dan pengguna memutar HP sendiri.
+function layarPenuh(){
+  document.body.classList.add("pet-mode");
+  const el = document.documentElement, minta = el.requestFullscreen || el.webkitRequestFullscreen;
+  if(document.fullscreenElement || !minta) return;
+  try{
+    Promise.resolve(minta.call(el, { navigationUI: "hide" })).then(() => {
+      PET.layar = true;
+      if(screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
+    }).catch(() => {});
+  }catch(err){ /* peramban menolak: tetap tampil menutupi halaman */ }
+}
+function keluarLayar(){
+  document.body.classList.remove("pet-mode");
+  $("peliharaan").classList.remove("rk-buka");
+  if(!PET.layar) return;                                     // hanya menutup layar penuh yang dibuka oleh pet
+  PET.layar = false;
+  try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock() }catch(err){}
+  try{ if(document.fullscreenElement) Promise.resolve(document.exitFullscreen()).catch(() => {}) }catch(err){}
+}
+$("petKeluar").onclick = () => { keluarLayar(); go("beranda") };
+$("petBtnRk").onclick = () => $("peliharaan").classList.toggle("rk-buka");
+$("petRkTutup").onclick = () => $("peliharaan").classList.remove("rk-buka");
+window.addEventListener("resize", () => {                    // layar diputar: kucing kembali ke tengah area
+  if(!PET.buka) return;
+  berhenti(); PET.x = 0; $("petBox").style.transition = "none"; $("petBox").style.transform = "translateX(0)";
+});
+
 /* ---- BUKA DAN TUTUP HALAMAN ---- */
 function petBuka(){
   if(!session) return;
-  PET.buka = true;
+  PET.buka = true; layarPenuh();
   if(PET.sub !== session.sub){                                // pengguna berbeda: muat ulang data
     PET.sub = session.sub; PET.d = Object.assign(petBaru(), store.get(kunciPet(), {}));
     PET.x = 0; PET.rank = null; PET.serverOff = false; PET.jalan = PET.tmp = null;
@@ -245,6 +276,7 @@ function petBuka(){
 }
 function petTutupTimer(){ clearInterval(PET.tickT); clearTimeout(PET.jalanT); clearInterval(PET.rankT) }
 function petTutup(){
+  keluarLayar();
   if(!PET.buka) return;
   PET.buka = false; petTutupTimer();
   if(PET.d && session){ store.set(kunciPet(), PET.d); clearTimeout(PET.simpanT); kirimServer() }
