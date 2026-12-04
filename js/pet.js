@@ -3,7 +3,7 @@
    Data disimpan di peramban (cadangan) dan di Google Sheet tab "Pet" lewat Apps Script (apps-script/Pet.gs). */
 
 const PET = { d:null, sub:null, buka:false, tickT:null, jalanT:null, rankT:null, simpanT:null, tmpT:null,
-              tmp:null, jalan:null, x:0, frame:0, serverOff:false, rank:null, gbr:"", sinkron:null };
+              tmp:null, jalan:null, x:0, frame:0, serverOff:false, rank:null, gbr:"", sinkron:null, balon:"", balonT:null };
 const SPR = n => `assets/pet/${n}.webp`;
 const JML_JALAN = 16;                                     // jumlah frame animasi jalan (walk1 sampai walk16)
 const NAMA_SPRITE = ["idle1","idle2","idle3","idle4","idle5",...Array.from({ length: JML_JALAN }, (_, i) => "walk" + (i + 1)),"run1","run2","jump1","jump2","jump3",
@@ -13,6 +13,7 @@ const batas = (n, a = 0, b = 100) => Math.min(b, Math.max(a, n));
 const kunciPet = () => "kelas_pet_" + session.sub;
 const hariIni = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);   // tanggal WIB
 const gelar = lv => lv < 3 ? "Anak Kucing" : lv < 6 ? "Kucing Remaja" : lv < 10 ? "Kucing Pintar" : lv < 15 ? "Kucing Dewasa" : "Kucing Legenda";
+const ikonGelar = lv => lv < 3 ? "🐱" : lv < 6 ? "😺" : lv < 10 ? "🎓" : lv < 15 ? "⭐" : "👑";
 function infoLevel(xp){ let lv = 1, sisa = xp; while(sisa >= butuhXp(lv)){ sisa -= butuhXp(lv); lv++ } return { lv, sisa, perlu: butuhXp(lv) } }
 const petBaru = () => ({ nama:"Mochi", xp:0, kenyang:80, senang:80, energi:80, tidur:false, t:Date.now(), hari:"" });
 
@@ -33,8 +34,18 @@ function suasana(){
   const d = PET.d;
   return d.tidur ? "tidur" : d.kenyang < 25 ? "lapar" : d.energi < 15 ? "capek" : d.senang < 25 ? "bosan" : "baik";
 }
-const KET = { tidur:"Zzz... sedang tidur nyenyak.", lapar:"Perutnya keroncongan. Beri makan, yuk!", capek:"Matanya sudah berat. Biarkan tidur dulu.",
-              bosan:"Bosan nih. Ajak main atau elus-elus.", baik:"Kucingmu sedang senang." };
+const BALON = { tidur:"Zzz...", lapar:"Lapar... 🍖", capek:"Ngantuk... 😴", bosan:"Main, yuk! 🧶", baik:"Meow~ ♡" };
+function ketPanjang(s){
+  const d = PET.d;
+  return { tidur:`${d.nama} sedang tidur nyenyak. Zzz...`, lapar:`${d.nama} kelaparan. Beri makan, yuk!`,
+    capek:`${d.nama} sudah mengantuk. Biarkan tidur dulu.`, bosan:`${d.nama} bosan. Ajak main atau elus-elus.`,
+    baik: d.senang >= 70 ? `${d.nama} terlihat sangat bahagia hari ini! ♡` : `${d.nama} sedang baik-baik saja.` }[s];
+}
+// Balon ucapan di atas kucing: teks sementara (saat dirawat) atau sesuai suasana.
+function setBalon(t, ms){
+  PET.balon = t; clearTimeout(PET.balonT); $("petBalon").textContent = t;
+  PET.balonT = setTimeout(() => { PET.balon = ""; $("petBalon").textContent = BALON[suasana()] }, ms);
+}
 
 /* ---- GAMBAR ---- */
 function pilihGambar(){
@@ -59,8 +70,8 @@ function efek(e){
   s.className = "pet-efek"; s.textContent = e; s.style.left = (Math.random() * 90 - 45) + "px";
   $("petBox").appendChild(s); setTimeout(() => s.remove(), 1500);
 }
-function animasi(urut, ms, em){
-  berhenti(); clearTimeout(PET.tmpT);
+function animasi(urut, ms, em, teks){
+  berhenti(); clearTimeout(PET.tmpT); if(teks) setBalon(teks, ms);
   PET.tmp = urut; gambarkan();
   (em || []).forEach((e, i) => setTimeout(() => efek(e), i * 350));
   PET.tmpT = setTimeout(() => { PET.tmp = null; gambarkan() }, ms);
@@ -90,16 +101,19 @@ function jalanAcak(){
 /* ---- TAMPILAN ---- */
 function render(){
   const d = PET.d, L = infoLevel(d.xp), s = suasana();
-  $("petNama").textContent = d.nama; $("petGelar").textContent = gelar(L.lv);
-  $("petLv").textContent = "Level " + L.lv;
+  $("petNama").textContent = d.nama; $("petGelar").textContent = ikonGelar(L.lv) + " " + gelar(L.lv);
+  $("petLv").textContent = "Lv. " + L.lv; $("petLvMini").textContent = "⭐ Lv. " + L.lv; $("petMahkota").hidden = L.lv < 15;
   $("petXpBar").style.width = (L.sisa / L.perlu * 100) + "%";
-  $("petXpTxt").textContent = `${L.sisa} / ${L.perlu} XP menuju level ${L.lv + 1}`;
-  $("petKet").textContent = KET[s];
+  $("petXpTxt").textContent = `${L.sisa} / ${L.perlu} XP`;
+  $("petMenuju").textContent = `Menuju Level ${L.lv + 1} ✨`;
+  $("petKet").textContent = ketPanjang(s);
+  if(!PET.balon) $("petBalon").textContent = BALON[s];
   [["Kenyang", d.kenyang], ["Senang", d.senang], ["Energi", d.energi]].forEach(([k, v]) => {
-    $("st" + k).style.width = v + "%"; $("st" + k).parentNode.classList.toggle("rendah", v < 25);
+    $("st" + k).style.width = v + "%"; $("pc" + k).textContent = Math.round(v) + "%";
+    $("st" + k).closest(".pt-st").classList.toggle("rendah", v < 25);
   });
-  $("petImg").style.height = Math.round(130 + Math.min(L.lv, 10) * 9) + "px";    // makin tinggi level, makin besar
-  $("btnTidur").textContent = d.tidur ? "☀️ Bangunkan" : "💤 Tidurkan";
+  $("petBox").style.setProperty("--k", (0.62 + 0.038 * Math.min(L.lv, 10)).toFixed(3));   // makin tinggi level, makin besar
+  $("lblTidur").textContent = d.tidur ? "Bangunkan" : "Tidurkan";
   $("petInfo").textContent = !adaToken() ? "Keluar lalu masuk lagi agar penyimpanan online dan peringkat aktif."
     : PET.serverOff ? "Data pet tersimpan di perangkat ini. Peringkat aktif setelah server diperbarui admin."
     : PET.sinkron === true ? "Tersimpan online ke akunmu."
@@ -123,7 +137,7 @@ function tambahXp(n){
   const sesudah = infoLevel(d.xp).lv;
   if(sesudah > sebelum){
     toast(`${d.nama} naik ke level ${sesudah}!`);
-    setTimeout(() => animasi(["excited","happy"], 2600, ["⭐","✨","⭐","✨"]), 2400);
+    setTimeout(() => animasi(["excited","happy"], 2600, ["⭐","✨","⭐","✨"], "Naik level! ⭐"), 2400);
   }
 }
 const AKSI = {
@@ -131,18 +145,18 @@ const AKSI = {
     if(d.tidur) return toast("Sedang tidur, jangan diganggu dulu.");
     if(d.kenyang >= 90) return toast(d.nama + " masih kenyang.");
     d.kenyang = batas(d.kenyang + 30); d.senang = batas(d.senang + 3); tambahXp(8);
-    animasi(["eat"], 2200, ["🍖","😋"]); return true;
+    animasi(["eat"], 2200, ["🍖","😋"], "Nyam nyam! 😋"); return true;
   },
   main(d){
     if(d.tidur) return toast("Sedang tidur, jangan diganggu dulu.");
     if(d.energi < 15) return toast(d.nama + " terlalu capek untuk main.");
     d.senang = batas(d.senang + 25); d.energi = batas(d.energi - 12); d.kenyang = batas(d.kenyang - 5); tambahXp(10);
-    animasi(["jump1","jump2","jump3","jump2"], 2400, ["🧶","⭐","🧶"]); return true;
+    animasi(["jump1","jump2","jump3","jump2"], 2400, ["🧶","⭐","🧶"], "Seru banget! 🧶"); return true;
   },
   elus(d){
     if(d.tidur) return toast("Sedang tidur, jangan diganggu dulu.");
-    if(d.senang >= 95){ animasi(["love"], 1500, ["💕"]); return }
-    d.senang = batas(d.senang + 10); tambahXp(3); animasi(["love"], 1800, ["💕","💖"]); return true;
+    if(d.senang >= 95){ animasi(["love"], 1500, ["💕"], "Purr~ 💕"); return }
+    d.senang = batas(d.senang + 10); tambahXp(3); animasi(["love"], 1800, ["💕","💖"], "Purr~ 💕"); return true;
   },
   tidur(d){
     d.tidur = !d.tidur; PET.tmp = null; berhenti();
